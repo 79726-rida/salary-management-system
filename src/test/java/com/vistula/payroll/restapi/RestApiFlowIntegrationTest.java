@@ -136,4 +136,10 @@ class RestApiFlowIntegrationTest {
                 .andExpect(jsonPath("$.jobTitle").value("Senior Dev"))
                 .andExpect(jsonPath("$.baseSalary").value(5500));
     }
+
+    @Test
+    void responsesCarryARequestIdHeader() throws Exception {
+        mockMvc.perform(get("/api/departments").header("X-Request-Id", "demo-123"))
+                .andExpect(header().string("X-Request-Id", "demo-123"));
+    }
 }

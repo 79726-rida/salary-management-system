@@ -4,8 +4,11 @@ import com.vistula.payroll.model.Department;
 import com.vistula.payroll.restapi.dto.DepartmentDto;
 import com.vistula.payroll.restapi.dto.DepartmentRequest;
 import com.vistula.payroll.restapi.dto.EmployeeDto;
+import com.vistula.payroll.restapi.dto.PayrollRunDto;
+import com.vistula.payroll.restapi.dto.PayrollRunRequest;
 import com.vistula.payroll.service.DepartmentService;
 import com.vistula.payroll.service.EmployeeService;
+import com.vistula.payroll.service.PayrollRunService;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
@@ -29,10 +32,13 @@ public class DepartmentRestController {
 
     private final DepartmentService departmentService;
     private final EmployeeService employeeService;
+    private final PayrollRunService payrollRunService;
 
-    public DepartmentRestController(DepartmentService departmentService, EmployeeService employeeService) {
+    public DepartmentRestController(
+            DepartmentService departmentService, EmployeeService employeeService, PayrollRunService payrollRunService) {
         this.departmentService = departmentService;
         this.employeeService = employeeService;
+        this.payrollRunService = payrollRunService;
     }
 
     @GetMapping
@@ -61,6 +67,13 @@ public class DepartmentRestController {
     public DepartmentDto update(@PathVariable Long id, @Valid @RequestBody DepartmentRequest request) {
         departmentService.update(id, request.name());
         return DepartmentDto.from(departmentService.findSummary(id));
+    }
+
+    /** Pays every employee of the department for one month, atomically. */
+    @PostMapping("/{id}/payroll-runs")
+    public ResponseEntity<PayrollRunDto> runPayroll(@PathVariable Long id, @Valid @RequestBody PayrollRunRequest request) {
+        PayrollRunDto result = PayrollRunDto.from(payrollRunService.runForDepartment(id, request.period()));
+        return ResponseEntity.status(201).body(result);
     }
 
     @DeleteMapping("/{id}")
