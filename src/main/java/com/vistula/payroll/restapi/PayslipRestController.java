@@ -1,15 +1,13 @@
 package com.vistula.payroll.restapi;
 
-import com.vistula.payroll.model.Employee;
 import com.vistula.payroll.model.Payslip;
-import com.vistula.payroll.repository.EmployeeRepository;
 import com.vistula.payroll.restapi.dto.PayslipDto;
 import com.vistula.payroll.restapi.dto.PayslipGenerateRequest;
 import com.vistula.payroll.service.PayslipService;
 import jakarta.validation.Valid;
+import java.net.URI;
 import java.time.YearMonth;
 import java.util.List;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,18 +22,17 @@ import org.springframework.web.bind.annotation.RestController;
 public class PayslipRestController {
 
     private final PayslipService payslipService;
-    private final EmployeeRepository employeeRepository;
 
-    public PayslipRestController(PayslipService payslipService, EmployeeRepository employeeRepository) {
+    public PayslipRestController(PayslipService payslipService) {
         this.payslipService = payslipService;
-        this.employeeRepository = employeeRepository;
     }
 
     @GetMapping
-    public List<PayslipDto> list(@RequestParam(required = false) String period) {
+    public List<PayslipDto> list(@RequestParam(required = false) YearMonth period) {
+        // YearMonth is converted by Spring's formatting service; "2026-13" -> 400 Bad Request
         List<Payslip> payslips = period == null
                 ? payslipService.findAll()
-                : payslipService.findByPeriod(YearMonth.parse(period));
+                : payslipService.findByPeriod(period);
         return payslips.stream().map(PayslipDto::from).toList();
     }
 
@@ -46,10 +43,8 @@ public class PayslipRestController {
 
     @PostMapping
     public ResponseEntity<PayslipDto> generate(@Valid @RequestBody PayslipGenerateRequest request) {
-        Employee employee = employeeRepository.findById(request.employeeId())
-                .orElseThrow(() -> new IllegalArgumentException("Employee " + request.employeeId() + " not found"));
         Payslip payslip = payslipService.generate(
-                employee, request.period(), request.allowanceOrZero(), request.bonusOrZero());
-        return ResponseEntity.status(HttpStatus.CREATED).body(PayslipDto.from(payslip));
+                request.employeeId(), request.period(), request.allowanceOrZero(), request.bonusOrZero());
+        return ResponseEntity.created(URI.create("/api/payslips/" + payslip.getId())).body(PayslipDto.from(payslip));
     }
 }

@@ -1,0 +1,89 @@
+### Salary Management System – API demo requests
+### Open in IntelliJ (HTTP Client) or VS Code (REST Client extension) and click "Send".
+### Every request below also works with curl (see README).
+
+@base = http://localhost:8080/api
+
+### ---------- Happy path ----------
+
+### List departments
+GET {{base}}/departments
+
+### Paginated employees, highest salary first
+GET {{base}}/employees?page=0&size=2&sort=baseSalary,desc
+
+### Create a department -> 201 + Location header
+POST {{base}}/departments
+Content-Type: application/json
+
+{"name": "Marketing"}
+
+### Create an employee
+POST {{base}}/employees
+Content-Type: application/json
+
+{
+  "fullName": "Jan Kowalski",
+  "email": "jan.kowalski@example.com",
+  "jobTitle": "Marketing Specialist",
+  "baseSalary": 7000.00,
+  "contractType": "EMPLOYMENT_CONTRACT",
+  "hireDate": "2026-01-15",
+  "departmentId": 1
+}
+
+### Generate a payslip
+POST {{base}}/payslips
+Content-Type: application/json
+
+{"employeeId": 1, "period": "2026-12", "allowance": 500.00, "bonus": 1000.00}
+
+### Run payroll for a whole department (one transaction, all-or-nothing)
+POST {{base}}/departments/1/payroll-runs
+Content-Type: application/json
+
+{"period": "2026-11"}
+
+### ---------- Invalid requests (for the recording) ----------
+
+### 400 – Bean Validation: blank name, bad e-mail, negative salary, future hire date
+POST {{base}}/employees
+Content-Type: application/json
+
+{"fullName": "", "email": "not-an-email", "jobTitle": "Dev", "baseSalary": -100, "hireDate": "2999-01-01"}
+
+### 400 – malformed JSON
+POST {{base}}/departments
+Content-Type: application/json
+
+{"name":
+
+### 400 – unknown enum value
+POST {{base}}/employees
+Content-Type: application/json
+
+{"fullName": "X", "email": "x@example.com", "jobTitle": "Dev", "baseSalary": 1000, "contractType": "FREELANCE", "hireDate": "2025-01-01"}
+
+### 400 – path variable of the wrong type
+GET {{base}}/employees/abc
+
+### 400 – invalid month in query parameter
+GET {{base}}/payslips?period=2026-13
+
+### 404 – resource does not exist
+GET {{base}}/departments/9999
+
+### 409 – duplicate payslip for the same employee + month (send twice)
+POST {{base}}/payslips
+Content-Type: application/json
+
+{"employeeId": 1, "period": "2026-12", "allowance": 0, "bonus": 0}
+
+### 409 – business rule: department still has employees
+DELETE {{base}}/departments/1
+
+### 415 – wrong content type
+POST {{base}}/departments
+Content-Type: text/plain
+
+name=Marketing

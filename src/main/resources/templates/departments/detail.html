@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='Department')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container" style="max-width: 720px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 th:text="${department.name}">Department</h1>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary" th:href="@{/departments/{id}/edit(id=${department.id})}">Edit</a>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <p class="text-muted" th:text="${department.employeeCount} + ' employee(s)'">0 employee(s)</p>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h2 class="h5">Run payroll</h2>
+            <p class="text-muted">Generates a payslip for every employee below in one transaction:
+                if any of them fails, none are saved.</p>
+            <form th:action="@{/departments/{id}/payroll-run(id=${department.id})}" method="post"
+                  class="d-flex gap-2 align-items-end">
+                <div>
+                    <label class="form-label" for="period">Period (month)</label>
+                    <input type="month" class="form-control" id="period" name="period" th:value="${currentPeriod}"/>
+                </div>
+                <button type="submit" class="btn btn-primary">Run payroll</button>
+            </form>
+        </div>
+    </div>
+
+    <h2 class="h4">Employees</h2>
+    <table class="table table-striped" th:if="${not #lists.isEmpty(employees)}">
+        <thead>
+        <tr>
+            <th>Name</th>
+            <th>Job title</th>
+            <th>Base salary</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="employee : ${employees}">
+            <td><a th:href="@{/employees/{id}(id=${employee.id})}" th:text="${employee.fullName}">Name</a></td>
+            <td th:text="${employee.jobTitle}">Title</td>
+            <td th:text="${employee.baseSalary} + ' PLN'">0</td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="text-muted" th:if="${#lists.isEmpty(employees)}">No employees in this department yet.</p>
+
+    <form th:action="@{/departments/{id}/delete(id=${department.id})}" method="post" class="d-inline"
+          onsubmit="return confirm('Delete this department?');">
+        <button type="submit" class="btn btn-link text-danger p-0">Delete department</button>
+    </form>
+    <div>
+        <a class="btn btn-outline-secondary mt-3" href="/departments">Back to departments</a>
+    </div>
+</div>
+</body>
+</html>

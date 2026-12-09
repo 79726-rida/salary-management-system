@@ -1,4 +1,4 @@
-package com.vistula.payroll.controller;
+package com.vistula.payroll.controller.form;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;

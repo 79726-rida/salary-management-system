@@ -8,7 +8,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Transient;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -16,6 +15,13 @@ import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+/**
+ * JPA entity: the persistence model of an employee.
+ *
+ * <p>The Bean Validation annotations here are a last line of defence (Hibernate
+ * validates before INSERT/UPDATE). User input is validated earlier, on the
+ * input DTOs ({@code EmployeeForm}, {@code EmployeeRequest}).
+ */
 @Entity
 public class Employee {
 
@@ -58,10 +64,6 @@ public class Employee {
 
     @ManyToOne
     private Department department;
-
-    /** Form-binding helper: the select posts a plain id, resolved to a Department in the controller. */
-    @Transient
-    private Long departmentId;
 
     public Long getId() {
         return id;
@@ -125,13 +127,5 @@ public class Employee {
 
     public void setDepartment(Department department) {
         this.department = department;
-    }
-
-    public Long getDepartmentId() {
-        return departmentId;
-    }
-
-    public void setDepartmentId(Long departmentId) {
-        this.departmentId = departmentId;
     }
 }

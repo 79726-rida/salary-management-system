@@ -2,8 +2,11 @@ package com.vistula.payroll.restapi;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -78,6 +81,65 @@ class RestApiFlowIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payslipJson))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value(containsString("already exists")));
+                .andExpect(jsonPath("$.detail").value(containsString("already exists")));
+    }
+
+    @Test
+    void employeesAreReturnedAsAPage() throws Exception {
+        mockMvc.perform(get("/api/employees").param("page", "0").param("size", "2").param("sort", "fullName"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.size").value(2))
+                .andExpect(jsonPath("$.totalElements").value(greaterThanOrEqualTo(3)));
+    }
+
+    @Test
+    void departmentCanBeCreatedUpdatedAndDeleted() throws Exception {
+        String name = "CRUD Dept " + System.nanoTime();
+        String response = mockMvc.perform(post("/api/departments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"%s\"}".formatted(name)))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", containsString("/api/departments/")))
+                .andReturn().getResponse().getContentAsString();
+        long id = objectMapper.readTree(response).get("id").asLong();
+
+        mockMvc.perform(put("/api/departments/{id}", id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"%s renamed\"}".formatted(name)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value(name + " renamed"));
+
+        mockMvc.perform(delete("/api/departments/{id}", id))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/departments/{id}", id))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void employeeCanBeReplacedWithPut() throws Exception {
+        String email = "put-" + System.nanoTime() + "@example.com";
+        String body = """
+                {"fullName": "Put Employee", "email": "%s", "jobTitle": "Dev",
+                 "baseSalary": 5000, "contractType": "B2B", "hireDate": "2025-01-01"}
+                """.formatted(email);
+        String response = mockMvc.perform(post("/api/employees").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long id = objectMapper.readTree(response).get("id").asLong();
+
+        mockMvc.perform(put("/api/employees/{id}", id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body.replace("5000", "5500").replace("\"Dev\"", "\"Senior Dev\"")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.jobTitle").value("Senior Dev"))
+                .andExpect(jsonPath("$.baseSalary").value(5500));
+    }
+
+    @Test
+    void responsesCarryARequestIdHeader() throws Exception {
+        mockMvc.perform(get("/api/departments").header("X-Request-Id", "demo-123"))
+                .andExpect(header().string("X-Request-Id", "demo-123"));
     }
 }

@@ -4,7 +4,7 @@
 <body>
 <nav th:replace="~{fragments/layout :: nav}"></nav>
 <div class="container" style="max-width: 480px;">
-    <h1 class="mb-4" th:text="${department.id} == null ? 'Add department' : 'Edit department'">Department</h1>
+    <h1 class="mb-4" th:text="${department.isNew()} ? 'Add department' : 'Edit department'">Department</h1>
 
     <form th:action="@{/departments}" th:object="${department}" method="post">
         <input type="hidden" th:field="*{id}"/>

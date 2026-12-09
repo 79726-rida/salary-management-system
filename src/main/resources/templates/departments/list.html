@@ -10,6 +10,7 @@
     </div>
 
     <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
 
     <table class="table table-striped">
         <thead>
@@ -21,7 +22,7 @@
         </thead>
         <tbody>
         <tr th:each="department : ${departments}">
-            <td th:text="${department.name}">Name</td>
+            <td><a th:href="@{/departments/{id}(id=${department.id})}" th:text="${department.name}">Name</a></td>
             <td th:text="${department.employeeCount}">0</td>
             <td>
                 <a th:href="@{/departments/{id}/edit(id=${department.id})}">Edit</a>
