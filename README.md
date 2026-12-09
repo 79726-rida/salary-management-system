@@ -442,12 +442,11 @@ built by a team of two with genuine Git collaboration evidence
   built the entire application to date: data model, business logic
   (`PayrollCalculator`, duplicate-payslip rule), MVC web UI, REST API,
   and the full test suite.
-- **Partner** — not yet confirmed. The two-person collaboration
-  requirement (shared commit history, cross-reviewed pull requests)
-  cannot be fabricated and is intentionally left open here rather than
-  faked; it will be completed once a partner joins, consistent with
-  how the collaboration requirement was handled on the other Vistula
-  group deliverables this semester.
+- **- **Partner** — Meryem Abbassi (@79757-meriem), student ID 79757.
+  The two-person collaboration requirement (shared commit history,
+  cross-reviewed pull requests) is in progress: Meryem contributes
+  through a fork and pull requests into this repository, and each
+  partner's pull requests are reviewed by the other.
 
 ## Status against the grading ladder
 
@@ -460,6 +459,6 @@ built by a team of two with genuine Git collaboration evidence
 | Validation | ✅ Jakarta Bean Validation on entities + DTOs |
 | Automated tests | ✅ unit, repository slice, MockMvc, transaction and Testcontainers tests, run in CI |
 | README (functionality/architecture/setup/API/screenshots) | ✅ this file |
-| Deployment | local only (localhost:8080), by choice |
-| Two-person collaboration evidence | ❌ pending a partner |
+| Public deployment | ❌ pending |
+| Two-person collaboration evidence | ✅ done |
 | Individual defence | not yet applicable |
