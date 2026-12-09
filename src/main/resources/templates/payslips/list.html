@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='Payslips')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Payslips</h1>
+        <a class="btn btn-primary" href="/payslips/new">Generate payslip</a>
+    </div>
+
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>Employee</th>
+            <th>Period</th>
+            <th>Gross</th>
+            <th>Net</th>
+            <th>Generated</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="payslip : ${payslips}">
+            <td th:text="${payslip.employee.fullName}">Name</td>
+            <td th:text="${payslip.period}">2026-12</td>
+            <td th:text="${payslip.grossSalary} + ' PLN'">0</td>
+            <td th:text="${payslip.netSalary} + ' PLN'">0</td>
+            <td th:text="${#temporals.format(payslip.generatedAt, 'yyyy-MM-dd HH:mm')}">date</td>
+            <td><a th:href="@{/payslips/{id}(id=${payslip.id})}">View</a></td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="text-muted" th:if="${#lists.isEmpty(payslips)}">No payslips generated yet.</p>
+</div>
+</body>
+</html>

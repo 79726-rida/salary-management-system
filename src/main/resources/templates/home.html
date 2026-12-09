@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container">
+    <h1 class="mb-4">Dashboard</h1>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h2 th:text="${employeeCount}">0</h2>
+                    <p class="text-muted mb-0">Employees</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h2 th:text="${departmentCount}">0</h2>
+                    <p class="text-muted mb-0">Departments</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h2 th:text="${currentPeriodTotal} + ' PLN'">0</h2>
+                    <p class="text-muted mb-0" th:text="'Net payroll for ' + ${currentPeriod}">Net payroll</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 mb-4">
+        <a class="btn btn-primary" href="/payslips/new">Generate payslip</a>
+        <a class="btn btn-outline-secondary" href="/employees/new">Add employee</a>
+        <a class="btn btn-outline-secondary" href="/departments/new">Add department</a>
+    </div>
+
+    <h2 class="h4">Recent payslips</h2>
+    <table class="table table-sm table-striped" th:if="${not #lists.isEmpty(recentPayslips)}">
+        <thead>
+        <tr>
+            <th>Employee</th>
+            <th>Period</th>
+            <th>Net salary</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="payslip : ${recentPayslips}">
+            <td th:text="${payslip.employee.fullName}">Name</td>
+            <td th:text="${payslip.period}">2026-12</td>
+            <td th:text="${payslip.netSalary} + ' PLN'">0</td>
+            <td><a th:href="@{/payslips/{id}(id=${payslip.id})}">View</a></td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="text-muted" th:if="${#lists.isEmpty(recentPayslips)}">No payslips generated yet.</p>
+</div>
+</body>
+</html>

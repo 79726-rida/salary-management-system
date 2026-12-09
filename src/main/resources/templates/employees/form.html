@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='Employee')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container" style="max-width: 560px;">
+    <h1 class="mb-4" th:text="${employee.id} == null ? 'Add employee' : 'Edit employee'">Employee</h1>
+
+    <form th:action="@{/employees}" th:object="${employee}" method="post">
+        <input type="hidden" th:field="*{id}"/>
+
+        <div class="mb-3">
+            <label class="form-label">Full name</label>
+            <input type="text" class="form-control" th:field="*{fullName}"/>
+            <div class="text-danger" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" th:field="*{email}"/>
+            <div class="text-danger" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Job title</label>
+            <input type="text" class="form-control" th:field="*{jobTitle}"/>
+            <div class="text-danger" th:if="${#fields.hasErrors('jobTitle')}" th:errors="*{jobTitle}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Base monthly salary (PLN)</label>
+            <input type="number" step="0.01" min="0" class="form-control" th:field="*{baseSalary}"/>
+            <div class="text-danger" th:if="${#fields.hasErrors('baseSalary')}" th:errors="*{baseSalary}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Contract type</label>
+            <select class="form-select" th:field="*{contractType}">
+                <option th:each="type : ${contractTypes}" th:value="${type}" th:text="${type}"></option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Hire date</label>
+            <input type="date" class="form-control" id="hireDate" name="hireDate"
+                   th:value="${employee.hireDate != null ? #temporals.format(employee.hireDate, 'yyyy-MM-dd') : ''}"/>
+            <div class="text-danger" th:if="${#fields.hasErrors('hireDate')}" th:errors="*{hireDate}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Department</label>
+            <select class="form-select" th:field="*{departmentId}">
+                <option value="">— none —</option>
+                <option th:each="dept : ${departments}" th:value="${dept.id}" th:text="${dept.name}"></option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a class="btn btn-outline-secondary" href="/employees">Cancel</a>
+    </form>
+</div>
+</body>
+</html>

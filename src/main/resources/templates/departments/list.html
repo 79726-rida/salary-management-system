@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='Departments')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Departments</h1>
+        <a class="btn btn-primary" href="/departments/new">Add department</a>
+    </div>
+
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>Name</th>
+            <th>Employees</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="department : ${departments}">
+            <td th:text="${department.name}">Name</td>
+            <td th:text="${department.employeeCount}">0</td>
+            <td>
+                <a th:href="@{/departments/{id}/edit(id=${department.id})}">Edit</a>
+                <form th:action="@{/departments/{id}/delete(id=${department.id})}" method="post" class="d-inline"
+                      onsubmit="return confirm('Delete this department?');">
+                    <button type="submit" class="btn btn-link text-danger p-0 ms-2">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

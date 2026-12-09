@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='Payslip')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}" class="d-print-none"></nav>
+<div class="container" style="max-width: 560px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Payslip</h1>
+        <button class="btn btn-outline-secondary d-print-none" onclick="window.print()">Print</button>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <h2 class="h5" th:text="${payslip.employee.fullName}">Name</h2>
+            <p class="text-muted" th:text="${payslip.employee.jobTitle}">Job title</p>
+            <p><strong>Period:</strong> <span th:text="${payslip.period}">2026-12</span></p>
+
+            <table class="table">
+                <tr>
+                    <td>Base salary</td>
+                    <td class="text-end" th:text="${payslip.baseSalary} + ' PLN'">0</td>
+                </tr>
+                <tr>
+                    <td>Allowance</td>
+                    <td class="text-end" th:text="${payslip.allowance} + ' PLN'">0</td>
+                </tr>
+                <tr>
+                    <td>Bonus</td>
+                    <td class="text-end" th:text="${payslip.bonus} + ' PLN'">0</td>
+                </tr>
+                <tr class="fw-bold">
+                    <td>Gross salary</td>
+                    <td class="text-end" th:text="${payslip.grossSalary} + ' PLN'">0</td>
+                </tr>
+                <tr>
+                    <td>Social insurance</td>
+                    <td class="text-end" th:text="'- ' + ${payslip.socialInsurance} + ' PLN'">0</td>
+                </tr>
+                <tr>
+                    <td>Health insurance</td>
+                    <td class="text-end" th:text="'- ' + ${payslip.healthInsurance} + ' PLN'">0</td>
+                </tr>
+                <tr>
+                    <td>Income tax</td>
+                    <td class="text-end" th:text="'- ' + ${payslip.incomeTax} + ' PLN'">0</td>
+                </tr>
+                <tr class="fw-bold table-light">
+                    <td>Net salary</td>
+                    <td class="text-end" th:text="${payslip.netSalary} + ' PLN'">0</td>
+                </tr>
+            </table>
+
+            <p class="text-muted small"
+               th:text="'Generated ' + ${#temporals.format(payslip.generatedAt, 'yyyy-MM-dd HH:mm')}">date</p>
+        </div>
+    </div>
+
+    <a class="btn btn-outline-secondary mt-3 d-print-none" href="/payslips">Back to payslips</a>
+</div>
+</body>
+</html>
