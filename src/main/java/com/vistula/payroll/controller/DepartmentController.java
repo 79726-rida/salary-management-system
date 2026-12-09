@@ -1,6 +1,6 @@
 package com.vistula.payroll.controller;
 
-import com.vistula.payroll.model.Department;
+import com.vistula.payroll.controller.form.DepartmentForm;
 import com.vistula.payroll.service.BusinessRuleException;
 import com.vistula.payroll.service.DepartmentService;
 import jakarta.validation.Valid;
@@ -32,26 +32,26 @@ public class DepartmentController {
 
     @GetMapping("/new")
     public String newForm(Model model) {
-        model.addAttribute("department", new Department());
+        model.addAttribute("department", new DepartmentForm());
         return "departments/form";
     }
 
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable Long id, Model model) {
-        model.addAttribute("department", departmentService.findById(id));
+        model.addAttribute("department", DepartmentForm.from(departmentService.findById(id)));
         return "departments/form";
     }
 
     @PostMapping
     public String save(
-            @Valid @ModelAttribute Department department,
+            @Valid @ModelAttribute("department") DepartmentForm department,
             BindingResult bindingResult,
             RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             return "departments/form";
         }
         try {
-            if (department.getId() == null) {
+            if (department.isNew()) {
                 departmentService.create(department.getName());
             } else {
                 departmentService.update(department.getId(), department.getName());

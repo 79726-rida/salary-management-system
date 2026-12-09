@@ -3,6 +3,7 @@ package com.vistula.payroll.controller;
 import com.vistula.payroll.model.Payslip;
 import com.vistula.payroll.service.EmployeeService;
 import com.vistula.payroll.service.ResourceNotFoundException;
+import com.vistula.payroll.controller.form.PayslipGenerationForm;
 import com.vistula.payroll.service.DuplicatePayslipException;
 import com.vistula.payroll.service.PayslipService;
 import jakarta.validation.Valid;

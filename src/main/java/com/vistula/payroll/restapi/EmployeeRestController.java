@@ -3,7 +3,6 @@ package com.vistula.payroll.restapi;
 import com.vistula.payroll.model.Employee;
 import com.vistula.payroll.restapi.dto.EmployeeCreateRequest;
 import com.vistula.payroll.restapi.dto.EmployeeDto;
-import com.vistula.payroll.service.EmployeeCommand;
 import com.vistula.payroll.service.EmployeeService;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -39,11 +38,7 @@ public class EmployeeRestController {
 
     @PostMapping
     public ResponseEntity<EmployeeDto> create(@Valid @RequestBody EmployeeCreateRequest request) {
-        EmployeeCommand command = new EmployeeCommand(
-                request.fullName(), request.email(), request.jobTitle(), request.baseSalary(),
-                request.contractType() == null ? null : Employee.ContractType.valueOf(request.contractType()),
-                request.hireDate(), request.departmentId());
-        Employee saved = employeeService.create(command);
+        Employee saved = employeeService.create(request.toCommand());
         return ResponseEntity.status(HttpStatus.CREATED).body(EmployeeDto.from(saved));
     }
 
