@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -37,8 +38,9 @@ public class PayslipController {
     }
 
     @GetMapping("/new")
-    public String newForm(Model model) {
+    public String newForm(@RequestParam(required = false) Long employeeId, Model model) {
         PayslipGenerationForm form = new PayslipGenerationForm();
+        form.setEmployeeId(employeeId);
         form.setPeriod(YearMonth.now().toString());
         model.addAttribute("form", form);
         model.addAttribute("employees", employeeService.findAll());

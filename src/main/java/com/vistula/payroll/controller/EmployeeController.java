@@ -5,6 +5,7 @@ import com.vistula.payroll.model.Employee;
 import com.vistula.payroll.service.BusinessRuleException;
 import com.vistula.payroll.service.DepartmentService;
 import com.vistula.payroll.service.EmployeeService;
+import com.vistula.payroll.service.PayslipService;
 import com.vistula.payroll.service.ResourceNotFoundException;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
@@ -28,16 +29,26 @@ public class EmployeeController {
 
     private final EmployeeService employeeService;
     private final DepartmentService departmentService;
+    private final PayslipService payslipService;
 
-    public EmployeeController(EmployeeService employeeService, DepartmentService departmentService) {
+    public EmployeeController(
+            EmployeeService employeeService, DepartmentService departmentService, PayslipService payslipService) {
         this.employeeService = employeeService;
         this.departmentService = departmentService;
+        this.payslipService = payslipService;
     }
 
     @GetMapping
     public String list(Model model) {
         model.addAttribute("employees", employeeService.findAll());
         return "employees/list";
+    }
+
+    @GetMapping("/{id}")
+    public String detail(@PathVariable Long id, Model model) {
+        model.addAttribute("employee", employeeService.findById(id));
+        model.addAttribute("payslips", payslipService.findByEmployee(id));
+        return "employees/detail";
     }
 
     @GetMapping("/new")

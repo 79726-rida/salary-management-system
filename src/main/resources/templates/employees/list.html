@@ -25,7 +25,7 @@
         </thead>
         <tbody>
         <tr th:each="employee : ${employees}">
-            <td th:text="${employee.fullName}">Name</td>
+            <td><a th:href="@{/employees/{id}(id=${employee.id})}" th:text="${employee.fullName}">Name</a></td>
             <td th:text="${employee.jobTitle}">Title</td>
             <td th:text="${employee.department != null ? employee.department.name : '—'}">Dept</td>
             <td th:text="${employee.baseSalary} + ' PLN'">0</td>

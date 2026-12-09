@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='Employee')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container" style="max-width: 720px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Employee</h1>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary" th:href="@{/employees/{id}/edit(id=${employee.id})}">Edit</a>
+            <a class="btn btn-primary" th:href="@{/payslips/new(employeeId=${employee.id})}">Generate payslip</a>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h2 class="h5" th:text="${employee.fullName}">Name</h2>
+            <p class="text-muted" th:text="${employee.jobTitle}">Job title</p>
+            <table class="table mb-0">
+                <tr>
+                    <td>Email</td>
+                    <td class="text-end" th:text="${employee.email}">email</td>
+                </tr>
+                <tr>
+                    <td>Department</td>
+                    <td class="text-end">
+                        <a th:if="${employee.department != null}"
+                           th:href="@{/departments/{id}(id=${employee.department.id})}"
+                           th:text="${employee.department.name}">Dept</a>
+                        <span th:if="${employee.department == null}">—</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Base salary</td>
+                    <td class="text-end" th:text="${employee.baseSalary} + ' PLN'">0</td>
+                </tr>
+                <tr>
+                    <td>Contract</td>
+                    <td class="text-end" th:text="${employee.contractType}">Type</td>
+                </tr>
+                <tr>
+                    <td>Hire date</td>
+                    <td class="text-end" th:text="${employee.hireDate}">date</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <h2 class="h4">Payslips</h2>
+    <table class="table table-striped" th:if="${not #lists.isEmpty(payslips)}">
+        <thead>
+        <tr>
+            <th>Period</th>
+            <th>Gross</th>
+            <th>Net</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="payslip : ${payslips}">
+            <td th:text="${payslip.period}">2026-12</td>
+            <td th:text="${payslip.grossSalary} + ' PLN'">0</td>
+            <td th:text="${payslip.netSalary} + ' PLN'">0</td>
+            <td><a th:href="@{/payslips/{id}(id=${payslip.id})}">View</a></td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="text-muted" th:if="${#lists.isEmpty(payslips)}">No payslips generated yet.</p>
+
+    <form th:action="@{/employees/{id}/delete(id=${employee.id})}" method="post" class="d-inline"
+          onsubmit="return confirm('Delete this employee?');">
+        <button type="submit" class="btn btn-link text-danger p-0">Delete employee</button>
+    </form>
+    <div>
+        <a class="btn btn-outline-secondary mt-3" href="/employees">Back to employees</a>
+    </div>
+</div>
+</body>
+</html>
