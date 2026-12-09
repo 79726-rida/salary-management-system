@@ -5,9 +5,9 @@ import com.vistula.payroll.restapi.dto.PayslipDto;
 import com.vistula.payroll.restapi.dto.PayslipGenerateRequest;
 import com.vistula.payroll.service.PayslipService;
 import jakarta.validation.Valid;
+import java.net.URI;
 import java.time.YearMonth;
 import java.util.List;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,10 +28,11 @@ public class PayslipRestController {
     }
 
     @GetMapping
-    public List<PayslipDto> list(@RequestParam(required = false) String period) {
+    public List<PayslipDto> list(@RequestParam(required = false) YearMonth period) {
+        // YearMonth is converted by Spring's formatting service; "2026-13" -> 400 Bad Request
         List<Payslip> payslips = period == null
                 ? payslipService.findAll()
-                : payslipService.findByPeriod(YearMonth.parse(period));
+                : payslipService.findByPeriod(period);
         return payslips.stream().map(PayslipDto::from).toList();
     }
 
@@ -44,6 +45,6 @@ public class PayslipRestController {
     public ResponseEntity<PayslipDto> generate(@Valid @RequestBody PayslipGenerateRequest request) {
         Payslip payslip = payslipService.generate(
                 request.employeeId(), request.period(), request.allowanceOrZero(), request.bonusOrZero());
-        return ResponseEntity.status(HttpStatus.CREATED).body(PayslipDto.from(payslip));
+        return ResponseEntity.created(URI.create("/api/payslips/" + payslip.getId())).body(PayslipDto.from(payslip));
     }
 }

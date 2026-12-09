@@ -12,11 +12,11 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * JSON request body for creating an employee. A DTO, separate from the entity:
+ * JSON request body for creating (POST) or replacing (PUT) an employee. A DTO, separate from the entity:
  * clients cannot set {@code id} and refer to a department by id only.
  * {@code contractType} is an enum, so an unknown value is rejected by Jackson with 400.
  */
-public record EmployeeCreateRequest(
+public record EmployeeRequest(
         @NotBlank(message = "Full name is required") @Size(max = 120) String fullName,
         @NotBlank(message = "Email is required") @Email(message = "Email must be a valid address") @Size(max = 160) String email,
         @NotBlank(message = "Job title is required") @Size(max = 120) String jobTitle,
