@@ -16,8 +16,7 @@ rule-based tax/contribution calculations — not bare CRUD.
 |---|---|
 | **Topic** | Java Spring Boot architecture: MVC, service and repository layers, DTO vs entity |
 | **Authors / student IDs** | Ziad Karoune (79761) · Rida El Kouri (79726) · Meryem Abbassi (79757) |
-| **Recording (YouTube)** | _TODO: link_ |
-| **Slides (.pptx)** | _TODO: link to the .pptx in this repository_ |
+
 
 **Learning objectives:** explain the request lifecycle in Spring MVC; contrast MVC (HTML) with REST (JSON);
 separate controller / service / repository responsibilities; use constructor dependency injection;
