@@ -10,14 +10,26 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional(readOnly = true)
 public class PayslipService {
 
     private final PayslipRepository payslipRepository;
     private final PayrollCalculator payrollCalculator;
+    private final EmployeeService employeeService;
 
-    public PayslipService(PayslipRepository payslipRepository, PayrollCalculator payrollCalculator) {
+    public PayslipService(
+            PayslipRepository payslipRepository,
+            PayrollCalculator payrollCalculator,
+            EmployeeService employeeService) {
         this.payslipRepository = payslipRepository;
         this.payrollCalculator = payrollCalculator;
+        this.employeeService = employeeService;
+    }
+
+    /** Looks the employee up first (404 if missing), then generates. */
+    @Transactional
+    public Payslip generate(Long employeeId, YearMonth period, BigDecimal allowance, BigDecimal bonus) {
+        return generate(employeeService.findById(employeeId), period, allowance, bonus);
     }
 
     @Transactional
@@ -48,13 +60,21 @@ public class PayslipService {
         return payslipRepository.findAllByOrderByPeriodDescGeneratedAtDesc();
     }
 
+    public List<Payslip> findRecent(int limit) {
+        return findAll().stream().limit(limit).toList();
+    }
+
     public List<Payslip> findByPeriod(YearMonth period) {
         return payslipRepository.findByPeriodOrderByEmployee_FullNameAsc(period);
     }
 
+    public List<Payslip> findByEmployee(Long employeeId) {
+        return payslipRepository.findByEmployeeOrderByPeriodDesc(employeeService.findById(employeeId));
+    }
+
     public Payslip findById(Long id) {
         return payslipRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Payslip " + id + " not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Payslip", id));
     }
 
     public BigDecimal totalNetPayrollFor(YearMonth period) {

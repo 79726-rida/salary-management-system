@@ -24,7 +24,7 @@ class PayslipServiceTest {
     @BeforeEach
     void setUp() {
         payslipRepository = mock(PayslipRepository.class);
-        payslipService = new PayslipService(payslipRepository, new PayrollCalculator());
+        payslipService = new PayslipService(payslipRepository, new PayrollCalculator(), mock(EmployeeService.class));
 
         employee = new Employee();
         employee.setId(1L);

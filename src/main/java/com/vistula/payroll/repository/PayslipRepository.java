@@ -13,7 +13,11 @@ public interface PayslipRepository extends JpaRepository<Payslip, Long> {
 
     List<Payslip> findByPeriodOrderByEmployee_FullNameAsc(YearMonth period);
 
+    List<Payslip> findByEmployeeOrderByPeriodDesc(Employee employee);
+
     Optional<Payslip> findByEmployeeAndPeriod(Employee employee, YearMonth period);
 
     boolean existsByEmployeeAndPeriod(Employee employee, YearMonth period);
+
+    long countByEmployee(Employee employee);
 }

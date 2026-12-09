@@ -1,8 +1,6 @@
 package com.vistula.payroll.restapi;
 
-import com.vistula.payroll.model.Employee;
 import com.vistula.payroll.model.Payslip;
-import com.vistula.payroll.repository.EmployeeRepository;
 import com.vistula.payroll.restapi.dto.PayslipDto;
 import com.vistula.payroll.restapi.dto.PayslipGenerateRequest;
 import com.vistula.payroll.service.PayslipService;
@@ -24,11 +22,9 @@ import org.springframework.web.bind.annotation.RestController;
 public class PayslipRestController {
 
     private final PayslipService payslipService;
-    private final EmployeeRepository employeeRepository;
 
-    public PayslipRestController(PayslipService payslipService, EmployeeRepository employeeRepository) {
+    public PayslipRestController(PayslipService payslipService) {
         this.payslipService = payslipService;
-        this.employeeRepository = employeeRepository;
     }
 
     @GetMapping
@@ -46,10 +42,8 @@ public class PayslipRestController {
 
     @PostMapping
     public ResponseEntity<PayslipDto> generate(@Valid @RequestBody PayslipGenerateRequest request) {
-        Employee employee = employeeRepository.findById(request.employeeId())
-                .orElseThrow(() -> new IllegalArgumentException("Employee " + request.employeeId() + " not found"));
         Payslip payslip = payslipService.generate(
-                employee, request.period(), request.allowanceOrZero(), request.bonusOrZero());
+                request.employeeId(), request.period(), request.allowanceOrZero(), request.bonusOrZero());
         return ResponseEntity.status(HttpStatus.CREATED).body(PayslipDto.from(payslip));
     }
 }

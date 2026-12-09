@@ -1,8 +1,8 @@
 package com.vistula.payroll.controller;
 
-import com.vistula.payroll.model.Employee;
 import com.vistula.payroll.model.Payslip;
-import com.vistula.payroll.repository.EmployeeRepository;
+import com.vistula.payroll.service.EmployeeService;
+import com.vistula.payroll.service.ResourceNotFoundException;
 import com.vistula.payroll.service.DuplicatePayslipException;
 import com.vistula.payroll.service.PayslipService;
 import jakarta.validation.Valid;
@@ -22,11 +22,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class PayslipController {
 
     private final PayslipService payslipService;
-    private final EmployeeRepository employeeRepository;
+    private final EmployeeService employeeService;
 
-    public PayslipController(PayslipService payslipService, EmployeeRepository employeeRepository) {
+    public PayslipController(PayslipService payslipService, EmployeeService employeeService) {
         this.payslipService = payslipService;
-        this.employeeRepository = employeeRepository;
+        this.employeeService = employeeService;
     }
 
     @GetMapping
@@ -40,7 +40,7 @@ public class PayslipController {
         PayslipGenerationForm form = new PayslipGenerationForm();
         form.setPeriod(YearMonth.now().toString());
         model.addAttribute("form", form);
-        model.addAttribute("employees", employeeRepository.findAll());
+        model.addAttribute("employees", employeeService.findAll());
         return "payslips/form";
     }
 
@@ -51,25 +51,22 @@ public class PayslipController {
             Model model,
             RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
-            model.addAttribute("employees", employeeRepository.findAll());
-            return "payslips/form";
-        }
-
-        Employee employee = employeeRepository.findById(form.getEmployeeId()).orElse(null);
-        if (employee == null) {
-            bindingResult.rejectValue("employeeId", "invalid", "Selected employee no longer exists");
-            model.addAttribute("employees", employeeRepository.findAll());
+            model.addAttribute("employees", employeeService.findAll());
             return "payslips/form";
         }
 
         try {
             Payslip payslip = payslipService.generate(
-                    employee, YearMonth.parse(form.getPeriod()), form.getAllowance(), form.getBonus());
+                    form.getEmployeeId(), YearMonth.parse(form.getPeriod()), form.getAllowance(), form.getBonus());
             redirectAttributes.addFlashAttribute("message", "Payslip generated.");
             return "redirect:/payslips/" + payslip.getId();
+        } catch (ResourceNotFoundException ex) {
+            bindingResult.rejectValue("employeeId", "invalid", "Selected employee no longer exists");
+            model.addAttribute("employees", employeeService.findAll());
+            return "payslips/form";
         } catch (DuplicatePayslipException ex) {
             bindingResult.rejectValue("period", "duplicate", ex.getMessage());
-            model.addAttribute("employees", employeeRepository.findAll());
+            model.addAttribute("employees", employeeService.findAll());
             return "payslips/form";
         }
     }

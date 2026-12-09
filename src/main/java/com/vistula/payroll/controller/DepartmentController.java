@@ -1,11 +1,9 @@
 package com.vistula.payroll.controller;
 
 import com.vistula.payroll.model.Department;
-import com.vistula.payroll.repository.DepartmentRepository;
-import com.vistula.payroll.repository.EmployeeRepository;
-import com.vistula.payroll.restapi.dto.DepartmentDto;
+import com.vistula.payroll.service.BusinessRuleException;
+import com.vistula.payroll.service.DepartmentService;
 import jakarta.validation.Valid;
-import java.util.List;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -20,20 +18,15 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/departments")
 public class DepartmentController {
 
-    private final DepartmentRepository departmentRepository;
-    private final EmployeeRepository employeeRepository;
+    private final DepartmentService departmentService;
 
-    public DepartmentController(DepartmentRepository departmentRepository, EmployeeRepository employeeRepository) {
-        this.departmentRepository = departmentRepository;
-        this.employeeRepository = employeeRepository;
+    public DepartmentController(DepartmentService departmentService) {
+        this.departmentService = departmentService;
     }
 
     @GetMapping
     public String list(Model model) {
-        List<DepartmentDto> departments = departmentRepository.findAll().stream()
-                .map(department -> DepartmentDto.from(department, employeeRepository.countByDepartment(department)))
-                .toList();
-        model.addAttribute("departments", departments);
+        model.addAttribute("departments", departmentService.findAllSummaries());
         return "departments/list";
     }
 
@@ -45,9 +38,7 @@ public class DepartmentController {
 
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable Long id, Model model) {
-        Department department = departmentRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Department " + id + " not found"));
-        model.addAttribute("department", department);
+        model.addAttribute("department", departmentService.findById(id));
         return "departments/form";
     }
 
@@ -59,15 +50,28 @@ public class DepartmentController {
         if (bindingResult.hasErrors()) {
             return "departments/form";
         }
-        departmentRepository.save(department);
+        try {
+            if (department.getId() == null) {
+                departmentService.create(department.getName());
+            } else {
+                departmentService.update(department.getId(), department.getName());
+            }
+        } catch (BusinessRuleException ex) {
+            bindingResult.rejectValue("name", "duplicate", ex.getMessage());
+            return "departments/form";
+        }
         redirectAttributes.addFlashAttribute("message", "Department saved.");
         return "redirect:/departments";
     }
 
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        departmentRepository.deleteById(id);
-        redirectAttributes.addFlashAttribute("message", "Department deleted.");
+        try {
+            departmentService.delete(id);
+            redirectAttributes.addFlashAttribute("message", "Department deleted.");
+        } catch (BusinessRuleException ex) {
+            redirectAttributes.addFlashAttribute("error", ex.getMessage());
+        }
         return "redirect:/departments";
     }
 }

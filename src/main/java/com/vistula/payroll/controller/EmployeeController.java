@@ -1,8 +1,10 @@
 package com.vistula.payroll.controller;
 
 import com.vistula.payroll.model.Employee;
-import com.vistula.payroll.repository.DepartmentRepository;
-import com.vistula.payroll.repository.EmployeeRepository;
+import com.vistula.payroll.service.BusinessRuleException;
+import com.vistula.payroll.service.DepartmentService;
+import com.vistula.payroll.service.EmployeeCommand;
+import com.vistula.payroll.service.EmployeeService;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
 import org.springframework.stereotype.Controller;
@@ -19,17 +21,17 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/employees")
 public class EmployeeController {
 
-    private final EmployeeRepository employeeRepository;
-    private final DepartmentRepository departmentRepository;
+    private final EmployeeService employeeService;
+    private final DepartmentService departmentService;
 
-    public EmployeeController(EmployeeRepository employeeRepository, DepartmentRepository departmentRepository) {
-        this.employeeRepository = employeeRepository;
-        this.departmentRepository = departmentRepository;
+    public EmployeeController(EmployeeService employeeService, DepartmentService departmentService) {
+        this.employeeService = employeeService;
+        this.departmentService = departmentService;
     }
 
     @GetMapping
     public String list(Model model) {
-        model.addAttribute("employees", employeeRepository.findAll());
+        model.addAttribute("employees", employeeService.findAll());
         return "employees/list";
     }
 
@@ -38,19 +40,16 @@ public class EmployeeController {
         Employee employee = new Employee();
         employee.setHireDate(LocalDate.now());
         model.addAttribute("employee", employee);
-        model.addAttribute("departments", departmentRepository.findAll());
-        model.addAttribute("contractTypes", Employee.ContractType.values());
+        addReferenceData(model);
         return "employees/form";
     }
 
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable Long id, Model model) {
-        Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Employee " + id + " not found"));
+        Employee employee = employeeService.findById(id);
         employee.setDepartmentId(employee.getDepartment() != null ? employee.getDepartment().getId() : null);
         model.addAttribute("employee", employee);
-        model.addAttribute("departments", departmentRepository.findAll());
-        model.addAttribute("contractTypes", Employee.ContractType.values());
+        addReferenceData(model);
         return "employees/form";
     }
 
@@ -61,23 +60,40 @@ public class EmployeeController {
             Model model,
             RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
-            model.addAttribute("departments", departmentRepository.findAll());
-            model.addAttribute("contractTypes", Employee.ContractType.values());
+            addReferenceData(model);
             return "employees/form";
         }
-        employee.setDepartment(
-                employee.getDepartmentId() == null
-                        ? null
-                        : departmentRepository.findById(employee.getDepartmentId()).orElse(null));
-        employeeRepository.save(employee);
+        EmployeeCommand command = new EmployeeCommand(
+                employee.getFullName(), employee.getEmail(), employee.getJobTitle(), employee.getBaseSalary(),
+                employee.getContractType(), employee.getHireDate(), employee.getDepartmentId());
+        try {
+            if (employee.getId() == null) {
+                employeeService.create(command);
+            } else {
+                employeeService.update(employee.getId(), command);
+            }
+        } catch (BusinessRuleException ex) {
+            bindingResult.rejectValue("email", "duplicate", ex.getMessage());
+            addReferenceData(model);
+            return "employees/form";
+        }
         redirectAttributes.addFlashAttribute("message", "Employee saved.");
         return "redirect:/employees";
     }
 
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        employeeRepository.deleteById(id);
-        redirectAttributes.addFlashAttribute("message", "Employee deleted.");
+        try {
+            employeeService.delete(id);
+            redirectAttributes.addFlashAttribute("message", "Employee deleted.");
+        } catch (BusinessRuleException ex) {
+            redirectAttributes.addFlashAttribute("error", ex.getMessage());
+        }
         return "redirect:/employees";
+    }
+
+    private void addReferenceData(Model model) {
+        model.addAttribute("departments", departmentService.findAll());
+        model.addAttribute("contractTypes", Employee.ContractType.values());
     }
 }

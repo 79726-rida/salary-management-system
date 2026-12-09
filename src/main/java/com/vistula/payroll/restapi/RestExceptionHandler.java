@@ -1,6 +1,7 @@
 package com.vistula.payroll.restapi;
 
-import com.vistula.payroll.service.DuplicatePayslipException;
+import com.vistula.payroll.service.BusinessRuleException;
+import com.vistula.payroll.service.ResourceNotFoundException;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -13,13 +14,13 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice(basePackages = "com.vistula.payroll.restapi")
 public class RestExceptionHandler {
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String, Object>> handleNotFound(IllegalArgumentException ex) {
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleNotFound(ResourceNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorBody(ex.getMessage()));
     }
 
-    @ExceptionHandler(DuplicatePayslipException.class)
-    public ResponseEntity<Map<String, Object>> handleDuplicate(DuplicatePayslipException ex) {
+    @ExceptionHandler(BusinessRuleException.class)
+    public ResponseEntity<Map<String, Object>> handleBusinessRule(BusinessRuleException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(errorBody(ex.getMessage()));
     }
 
