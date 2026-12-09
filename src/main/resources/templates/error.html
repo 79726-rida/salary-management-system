@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='Error')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container">
+    <h1 th:text="${status} + ' ' + ${error}">Error</h1>
+    <p>Something went wrong while handling <code th:text="${path}">/path</code>.</p>
+    <a class="btn btn-outline-secondary" href="/">Back to dashboard</a>
+</div>
+</body>
+</html>

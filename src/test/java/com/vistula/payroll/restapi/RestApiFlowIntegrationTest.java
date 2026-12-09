@@ -81,7 +81,7 @@ class RestApiFlowIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payslipJson))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value(containsString("already exists")));
+                .andExpect(jsonPath("$.detail").value(containsString("already exists")));
     }
 
     @Test
