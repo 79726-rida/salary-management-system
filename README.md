@@ -15,7 +15,7 @@ rule-based tax/contribution calculations — not bare CRUD.
 | | |
 |---|---|
 | **Topic** | Java Spring Boot architecture: MVC, service and repository layers, DTO vs entity |
-| **Authors / student IDs** | _TODO: name (student ID)_ · _TODO: name (student ID)_ |
+| **Authors / student IDs** | Ziad Karoune (79761) · Rida El Kouri (79726) · Meryem Abbassi (79757) |
 | **Recording (YouTube)** | _TODO: link_ |
 | **Slides (.pptx)** | _TODO: link to the .pptx in this repository_ |
 
@@ -434,19 +434,24 @@ No hosted deployment.
 
 ## Authors & individual contributions
 
-This is a **shared semester project**, which the course requires to be
-built by a team of two with genuine Git collaboration evidence
-(commits **and** pull requests from both members).
+This is a **shared semester project** with Git collaboration evidence
+(commits **and** pull requests from team members).
 
-- **Rida El Kouri** ([@79726-rida](https://github.com/79726-rida)) —
-  built the entire application to date: data model, business logic
-  (`PayrollCalculator`, duplicate-payslip rule), MVC web UI, REST API,
-  and the full test suite.
-- **- **Partner** — Meryem Abbassi (@79757-meriem), student ID 79757.
-  The two-person collaboration requirement (shared commit history,
-  cross-reviewed pull requests) is in progress: Meryem contributes
-  through a fork and pull requests into this repository, and each
-  partner's pull requests are reviewed by the other.
+1. **Ziad Karoune** ([@79761-ziad](https://github.com/79761-ziad)), student ID 79761:
+   layered architecture refactor (service layer, controller → service →
+   repository), form/request DTOs separated from JPA entities, employee and
+   department detail pages, full REST CRUD with pagination, RFC 9457 error
+   handling, atomic department payroll run (transactions), request logging,
+   PostgreSQL profile with Flyway migrations and docker-compose, unit /
+   repository / Testcontainers tests, GitHub Actions CI, SPA comparison page,
+   and the architecture documentation in this README.
+2. **Rida El Kouri** ([@79726-rida](https://github.com/79726-rida)), student ID 79726:
+   built the original application: data model, business logic
+   (`PayrollCalculator`, duplicate-payslip rule), MVC web UI, REST API and
+   the first test suite.
+3. **Meryem Abbassi** ([@79757-meriem](https://github.com/79757-meriem)), student ID 79757:
+   contributes through a fork and pull requests into this repository;
+   pull requests are cross-reviewed by the team.
 
 ## Status against the grading ladder
 
@@ -460,5 +465,5 @@ built by a team of two with genuine Git collaboration evidence
 | Automated tests | ✅ unit, repository slice, MockMvc, transaction and Testcontainers tests, run in CI |
 | README (functionality/architecture/setup/API/screenshots) | ✅ this file |
 | Public deployment | ❌ pending |
-| Two-person collaboration evidence | ✅ done |
+| Team collaboration evidence | ✅ done |
 | Individual defence | not yet applicable |
